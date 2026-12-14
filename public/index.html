@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DRYDOCK 17</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2314181f'/><path d='M8 24V8h10a8 8 0 010 16z' fill='%23e0a23a'/></svg>">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <div id="ui">
+    <!-- ============ MAIN MENU ============ -->
+    <section class="screen active" id="screen-main">
+      <div class="bg-grid"></div>
+      <div class="bg-glow"></div>
+      <div class="brand">
+        <div class="brand-mark">D17</div>
+        <div>
+          <h1>DRYDOCK<em>17</em></h1>
+          <p class="brand-sub">TACTICAL ENGAGEMENT SIMULATOR · BLOCK C</p>
+        </div>
+      </div>
+      <nav class="menu-list">
+        <button class="menu-btn primary" data-go="online">PLAY ONLINE <span>LAN</span></button>
+        <button class="menu-btn" data-go="offline">OFFLINE <span>RANGE / BOTS</span></button>
+        <button class="menu-btn" data-go="settings">SETTINGS</button>
+        <button class="menu-btn" data-go="quit">QUIT</button>
+      </nav>
+      <div class="menu-foot">
+        <span id="netStatus">LOCAL BUILD v1.0</span>
+        <span>MAP: DRYDOCK 17 · 5 WEAPONS · 6 OPERATORS</span>
+      </div>
+    </section>
+
+    <!-- ============ ONLINE ============ -->
+    <section class="screen" id="screen-online">
+      <div class="panel wide">
+        <div class="panel-head"><h2>MULTIPLAYER</h2><button class="x" data-back>×</button></div>
+        <div class="two-col">
+          <div class="col">
+            <label class="field-label">CALLSIGN</label>
+            <input id="onlineName" class="input" maxlength="18" placeholder="Operator">
+            <label class="field-label">GAME MODE</label>
+            <div class="mode-row" id="onlineModes">
+              <button class="chip selected" data-mode="fair">FAIR PLAY</button>
+              <button class="chip" data-mode="unfair">UNFAIR</button>
+              <button class="chip" data-mode="ffa">FREE FOR ALL</button>
+            </div>
+            <div id="fairOpts">
+              <label class="field-label">TEAM SIZE</label>
+              <div class="mode-row" id="teamSizes">
+                <button class="chip" data-size="1">1v1</button>
+                <button class="chip selected" data-size="2">2v2</button>
+                <button class="chip" data-size="3">3v3</button>
+              </div>
+            </div>
+            <div id="unfairOpts" hidden>
+              <label class="field-label">TEAMS</label>
+              <div class="mode-row" id="unfairSizes">
+                <button class="chip" data-a="1" data-b="2">1v2</button>
+                <button class="chip" data-a="1" data-b="3">1v3</button>
+                <button class="chip selected" data-a="2" data-b="3">2v3</button>
+              </div>
+            </div>
+            <div id="ffaOpts" hidden>
+              <p class="hint">Up to 8 players. Last alive takes the round.</p>
+            </div>
+            <label class="field-label">OPERATOR</label>
+            <div class="char-strip" id="onlineChars"></div>
+            <div class="row-btns">
+              <button class="btn amber" id="btnCreate">HOST MATCH</button>
+            </div>
+            <div class="divider"><span>OR JOIN</span></div>
+            <div class="join-row">
+              <input id="joinCode" class="input code" maxlength="4" placeholder="CODE">
+              <button class="btn" id="btnJoin">JOIN</button>
+            </div>
+            <p class="hint" id="lanHint">Friends on your Wi-Fi open the network address from the server window.</p>
+          </div>
+          <div class="col lobby-col">
+            <div class="lobby-head">
+              <span>LOBBY</span><span id="lobbyCode" class="code-badge">----</span>
+            </div>
+            <ul id="lobbyList" class="lobby-list">
+              <li class="empty">Create or join a room</li>
+            </ul>
+            <div class="lobby-foot">
+              <span id="lobbyMode">—</span>
+              <button class="btn amber" id="btnStart" disabled>START MATCH</button>
+            </div>
+            <p class="hint">One ability per operator. Buy phase starts the round.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OFFLINE ============ -->
+    <section class="screen" id="screen-offline">
+      <div class="panel">
+        <div class="panel-head"><h2>OFFLINE</h2><button class="x" data-back>×</button></div>
+        <div class="offline-grid">
+          <button class="off-card" id="btnRange">
+            <span class="off-key">RANGE</span>
+            <strong>Shooting Range</strong>
+            <small>All weapons free. Pop targets at 10–55 m. No timer.</small>
+          </button>
+          <button class="off-card" id="btnBotsFFA">
+            <span class="off-key">SOLO</span>
+            <strong>Free For All vs Bots</strong>
+            <small>3 bots, every operator for themself. Search and destroy economy.</small>
+          </button>
+          <button class="off-card" id="btnBotsSD">
+            <span class="off-key">CO-OP</span>
+            <strong>Search &amp; Destroy vs Bots</strong>
+            <small>You and 1 bot against 3 bots. Plant or defend the bomb.</small>
+          </button>
+        </div>
+        <label class="field-label">OPERATOR</label>
+        <div class="char-strip" id="offlineChars"></div>
+        <p class="hint">Bots use the same weapons, economy and abilities as you.</p>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen" id="screen-settings">
+      <div class="panel wide">
+        <div class="panel-head"><h2>SETTINGS</h2><button class="x" data-back>×</button></div>
+        <div class="tabs">
+          <button class="tab selected" data-tab="audio">SOUND</button>
+          <button class="tab" data-tab="video">VIDEO</button>
+          <button class="tab" data-tab="controls">CONTROLS</button>
+        </div>
+        <div class="tab-body">
+          <div class="tab-page active" id="tab-audio">
+            <div class="slider-row"><label>MASTER VOLUME</label><input type="range" id="setMaster" min="0" max="100"><output id="outMaster">80</output></div>
+            <div class="slider-row"><label>WEAPONS &amp; IMPACTS</label><input type="range" id="setSfx" min="0" max="100"><output id="outSfx">100</output></div>
+            <div class="slider-row"><label>FOOTSTEPS</label><input type="range" id="setSteps" min="0" max="100"><output id="outSteps">70</output></div>
+            <div class="slider-row"><label>AMBIENCE</label><input type="range" id="setAmbient" min="0" max="100"><output id="outAmbient">45</output></div>
+            <button class="btn small" id="btnTestSound">TEST SOUND</button>
+          </div>
+          <div class="tab-page" id="tab-video">
+            <div class="slider-row"><label>FIELD OF VIEW</label><input type="range" id="setFov" min="65" max="115"><output id="outFov">90°</output></div>
+            <div class="slider-row"><label>MOUSE SENSITIVITY</label><input type="range" id="setSens" min="10" max="300"><output id="outSens">1.00</output></div>
+            <div class="slider-row"><label>RESOLUTION</label>
+              <select id="setRes" class="input select">
+                <option value="native">WINDOW NATIVE</option>
+                <option value="720">1280 × 720</option>
+                <option value="900">1600 × 900</option>
+                <option value="1080">1920 × 1080</option>
+              </select>
+              <output id="outRes">NATIVE</output>
+            </div>
+            <label class="check-row"><input type="checkbox" id="setShake"> CAMERA SHAKE</label>
+            <label class="check-row"><input type="checkbox" id="setMinimap"> SHOW MINIMAP</label>
+            <label class="check-row"><input type="checkbox" id="setBlood"> IMPACT EFFECTS</label>
+          </div>
+          <div class="tab-page" id="tab-controls">
+            <div class="slider-row"><label>SCOPE SENSITIVITY</label><input type="range" id="setScopeSens" min="10" max="100"><output id="outScopeSens">60</output></div>
+            <p class="hint">Click a bind, then press a key. Esc cancels.</p>
+            <div id="keybindList" class="keybind-list"></div>
+            <button class="btn small" id="btnResetBinds">RESET BINDS</button>
+          </div>
+        </div>
+        <div class="panel-foot"><button class="btn" id="btnSettingsBack" data-back>BACK</button></div>
+      </div>
+    </section>
+
+    <!-- ============ QUIT ============ -->
+    <section class="screen" id="screen-quit">
+      <div class="panel small">
+        <div class="panel-head"><h2>SESSION ENDED</h2></div>
+        <p class="quit-text">Thanks for playing Drydock 17. Close this tab to exit the game.</p>
+        <div class="row-btns">
+          <button class="btn amber" id="btnQuitBack">BACK TO MENU</button>
+          <button class="btn" id="btnCloseTab">CLOSE TAB</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section class="screen" id="screen-pause">
+      <div class="panel small">
+        <div class="panel-head"><h2>PAUSED</h2><button class="x" id="btnResume" title="Resume">×</button></div>
+        <p class="hint" id="pauseInfo">Live match — leaving forfeits your spot.</p>
+        <div class="row-btns col-btns">
+          <button class="btn amber" id="btnResume2">RESUME</button>
+          <button class="btn" id="btnPauseSettings">SETTINGS</button>
+          <button class="btn danger" id="btnLeaveMatch">LEAVE MATCH</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud">
+    <div id="crosshair">
+      <span class="ch t"></span><span class="ch b"></span><span class="ch l"></span><span class="ch r"></span>
+      <span class="ch-dot"></span>
+    </div>
+    <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
+    <div id="damageVignette"></div>
+    <div id="headshotFx"><div class="hs-ring"></div><div class="hs-word">HEADSHOT</div></div>
+    <div id="scope" class="hidden">
+      <div class="scope-mask"></div>
+      <div class="scope-lens">
+        <div class="reticle-h"></div><div class="reticle-v"></div>
+        <div class="reticle-mil m1"></div><div class="reticle-mil m2"></div><div class="reticle-mil m3"></div>
+        <div class="scope-dot"></div>
+      </div>
+      <div class="scope-tag">LR-9 LONGSHOT · <span id="scopeMag">4.4×</span></div>
+    </div>
+
+    <div id="topBar">
+      <div class="team-score left"><span class="ts-num" id="scoreA">0</span><span class="ts-label">RAIDERS</span></div>
+      <div class="round-box">
+        <div id="roundTimer">1:45</div>
+        <div id="roundPhase">LIVE</div>
+        <div class="pips" id="roundPips"></div>
+      </div>
+      <div class="team-score right"><span class="ts-num" id="scoreB">0</span><span class="ts-label">WARDENS</span></div>
+    </div>
+
+    <div id="bombState" class="hidden">
+      <span class="bomb-ico">◈</span>
+      <span id="bombText">BOMB PLANTED</span>
+      <div class="bomb-progress"><div id="bombProgressBar"></div></div>
+    </div>
+
+    <div id="killfeed"></div>
+
+    <div id="killBanner">
+      <div class="kb-type" id="kbType">Normal</div>
+      <div class="kb-line"><span id="kbPoints">+100</span><span id="kbExtra"></span></div>
+    </div>
+
+    <div id="abilityBadge" title="Operator ability">
+      <span class="ab-name" id="abName">Bulwark</span>
+      <span class="ab-desc" id="abDesc">+25 armor</span>
+    </div>
+
+    <div id="vitals">
+      <div class="hp-wrap">
+        <span class="v-label">HP</span>
+        <div class="v-bar"><div id="hpBar"></div></div>
+        <span id="hpNum">100</span>
+      </div>
+      <div class="ar-wrap"><span class="v-label">ARMOR</span><span id="armorNum">0</span></div>
+    </div>
+
+    <div id="weaponPanel">
+      <div class="wp-top"><span id="money">$800</span><span id="grenades">◈ 0</span></div>
+      <div id="weaponName">VP-9 SIDEARM</div>
+      <div id="ammoRow"><span id="ammoMag">15</span><span class="ammo-sep">/</span><span id="ammoReserve">60</span></div>
+      <div class="wp-slots"><span data-slot="1">1</span><span data-slot="2">2</span><span data-slot="3">3</span><span data-slot="4">4</span></div>
+    </div>
+
+    <div id="minimapWrap">
+      <canvas id="minimap" width="168" height="168"></canvas>
+      <div id="minimapLabel">DRYDOCK 17</div>
+    </div>
+
+    <div id="prompt"></div>
+
+    <div id="roundBanner"><div class="rb-main"></div><div class="rb-sub"></div></div>
+    <div id="matchBanner">
+      <div class="mb-title">MATCH OVER</div>
+      <div class="mb-score" id="mbScore">0 : 0</div>
+      <div class="mb-sub" id="mbSub"></div>
+      <div class="mb-actions">
+        <button class="btn amber" id="btnRematch">PLAY AGAIN</button>
+        <button class="btn" id="btnExitMatch">EXIT TO MENU</button>
+      </div>
+    </div>
+
+    <div id="deathOverlay" class="hidden">
+      <div class="death-card">
+        <div class="death-title">YOU ARE DOWN</div>
+        <div class="death-sub" id="deathKiller">Killed by —</div>
+        <div class="death-tip">Spectating. Next round in <span id="deathTimer">0</span>s</div>
+      </div>
+    </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-head">
+        <div><span id="sbMode">FAIR PLAY</span> · DRYDOCK 17</div>
+        <div><span id="sbScoreA">0</span> : <span id="sbScoreB">0</span></div>
+      </div>
+      <div class="sb-cols"><span>#</span><span>OPERATOR</span><span>ARC</span><span>K</span><span>D</span><span>PTS</span><span>$</span><span>ABILITY</span></div>
+      <div id="sbRows"></div>
+    </div>
+
+    <div id="buyMenu" class="hidden">
+      <div class="buy-head">
+        <div><strong>BUY PHASE</strong><span id="buyTimer">12</span>s</div>
+        <div class="buy-money"><span id="buyMoney">$800</span></div>
+        <button class="x" id="btnCloseBuy">×</button>
+      </div>
+      <div class="buy-body">
+        <div class="buy-items" id="buyItems"></div>
+        <div class="buy-teammates">
+          <div class="bt-title">BUY FOR</div>
+          <div id="buyTeammates"></div>
+          <p class="hint">Select a teammate to pay for their gear.</p>
+        </div>
+      </div>
+      <div class="buy-foot"><span id="buyHint">Press B to close</span></div>
+    </div>
+  </div>
+
+  <div id="loading"><div class="load-inner"><div class="load-mark">D17</div><div class="load-text">LOADING DOCK…</div></div></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js" } }
+</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

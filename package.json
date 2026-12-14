@@ -1,0 +1,14 @@
+{
+  "name": "drydock-fps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drydock - a LAN friendly tactical FPS with bots and a shooting range",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "ws": "^8.18.0"
+  }
+}
